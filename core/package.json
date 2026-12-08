@@ -1,0 +1,7 @@
+{
+  "name": "memu-memory-core",
+  "version": "1.4.11",
+  "type": "module",
+  "private": true,
+  "license": "MIT"
+}

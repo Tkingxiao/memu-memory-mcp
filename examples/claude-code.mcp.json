@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "memu": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["D:/PATH/TO/memu-memory-mcp/bin/memu-memory-mcp.mjs"],
+      "env": {
+        "MEMU_MCP_HOME": "D:/Users/YOU/.memu-memory-mcp/PROJECT"
+      }
+    }
+  }
+}

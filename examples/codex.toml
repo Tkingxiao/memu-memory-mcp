@@ -1,0 +1,9 @@
+[mcp_servers.memu]
+enabled = false
+command = "node"
+args = ["D:/PATH/TO/memu-memory-mcp/bin/memu-memory-mcp.mjs"]
+startup_timeout_sec = 20
+tool_timeout_sec = 60
+
+[mcp_servers.memu.env]
+MEMU_MCP_HOME = "D:/Users/YOU/.memu-memory-mcp/PROJECT"

@@ -1,0 +1,48 @@
+{
+  "name": "memu-memory-mcp",
+  "version": "0.2.0",
+  "description": "Portable local memory MCP server for coding agents and other MCP clients.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "memu-memory-mcp": "bin/memu-memory-mcp.mjs"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "core",
+    "web",
+    "scripts",
+    "examples",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "sync:core": "node scripts/sync-core.mjs",
+    "start": "node bin/memu-memory-mcp.mjs",
+    "webui": "node bin/memu-memory-mcp.mjs --webui-only",
+    "snapshot": "node scripts/snapshot.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:package": "node scripts/package-smoke.mjs",
+    "prepack": "npm run build && npm run check"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.5.0",
+    "fflate": "0.8.3",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "sharp": "0.35.5",
+    "tar": "7.5.22",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.5.0",
+    "playwright": "^1.64.1"
+  }
+}

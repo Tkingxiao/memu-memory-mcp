@@ -1,0 +1,9 @@
+node_modules/
+logs/
+*.tgz
+*.log
+.local-data/
+.browser-profile/
+/.codex/config.toml
+/.mcp.json
+npm-debug.log*
