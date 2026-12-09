@@ -1,0 +1,14 @@
+# Merge this operation into the chosen Profile's cordis.patch.yml.
+# The MCP client package must be available in that Profile.
+# A Profile MCP is available to that Profile's sessions, not one conversation.
+- insert:
+    - id: mcp-memu
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: memu
+        transport: stdio
+        command: node
+        args:
+          - 'D:/PATH/TO/memu-memory-mcp/bin/memu-memory-mcp.mjs'
+          - '--data-dir'
+          - 'D:/Users/YOU/.memu-memory-mcp/PROJECT'

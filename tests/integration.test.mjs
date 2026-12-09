@@ -48,6 +48,7 @@ test('real stdio client: discover, write, recall, paginate, update, archive and 
   assert.equal(tools.length, 13)
   assert.ok(tools.every(tool => tool.inputSchema.additionalProperties === false))
   assert.ok(!tools.some(tool => /global|delete|link|lexicon/.test(tool.name)))
+  assert.equal(tools.find(tool => tool.name === 'memu_job').annotations.readOnlyHint, false)
   const status = await call(client, 'memu_status')
   assert.ok(status.defaultLibraryId)
   assert.equal(status.automaticInjection, false)
@@ -194,14 +195,22 @@ test('hidden entries and disabled folder policy remain enforced without host ide
 test('read-only exposes read tools/resources, global reads are opt-in, prompts take supplied evidence', { timeout: 30000 }, async t => {
   const directory = temporary()
   const client = await connect(t, directory, ['--read-only', '--allow-global'])
-  const names = (await client.listTools()).tools.map(tool => tool.name)
-    assert.equal(names.length, 10)
+  const tools = (await client.listTools()).tools
+  const names = tools.map(tool => tool.name)
+  assert.equal(names.length, 10)
   assert.ok(!names.some(name => /remember|update|archive|create/.test(name)))
+  for (const tool of tools) {
+    if (tool.name === 'memu_open_webui') assert.match(tool.description, /user explicitly asks/)
+    else assert.match(tool.description, /explicitly opted in to memory use for this conversation/)
+  }
+  assert.equal(tools.find(tool => tool.name === 'memu_job').annotations.readOnlyHint, true)
+  for (const tool of tools.filter(tool => tool.name.startsWith('memu_global_'))) assert.match(tool.description, /separate user approval/)
   assert.equal((await call(client, 'memu_status')).defaultLibraryId, null)
   assert.deepEqual((await call(client, 'memu_global_list')).items, [])
   const resources = await client.listResources()
   assert.equal(resources.resources.length, 3)
   const guide = await client.readResource({ uri: 'memu://guide' })
+  assert.match(guide.contents[0].text, /explicitly opts in to memory use for the current conversation/)
   assert.match(guide.contents[0].text, /external evidence/)
   assert.ok(!fs.existsSync(path.join(directory, 'state.json')), 'empty read-only startup must not create a default library')
   const writeClient = await connect(t, temporary())

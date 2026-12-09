@@ -16,6 +16,8 @@
     "examples",
     "docs",
     "README.md",
+    "README.zh.md",
+    "AGENTS.md",
     "LICENSE"
   ],
   "engines": {

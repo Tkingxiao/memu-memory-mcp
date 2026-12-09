@@ -28,6 +28,9 @@ fs.mkdirSync(installation)
 run(['install', path.join(work, archive), '--omit=dev', '--ignore-scripts', '--no-audit', '--no-fund'], installation)
 const installed = path.join(installation, 'node_modules', 'memu-memory-mcp')
 if (fs.existsSync(path.join(installation, 'node_modules', '@deepseek-ai'))) throw new Error('Unexpected host dependencies')
+for (const name of ['README.md', 'README.zh.md', 'AGENTS.md', 'docs/integrations.md', 'examples/workbuddy-code/.mcp.json']) {
+  if (!fs.existsSync(path.join(installed, name))) throw new Error(`Missing packaged documentation or example: ${name}`)
+}
 run(['run', 'build'], installed)
 run(['run', 'check'], installed)
 const client = new Client({ name: 'package-smoke', version: '1.0.0' })

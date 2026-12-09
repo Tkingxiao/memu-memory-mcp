@@ -1,0 +1,17 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "memu": {
+        "type": "local",
+        "command": [
+          "node",
+          "D:/PATH/TO/memu-memory-mcp/bin/memu-memory-mcp.mjs",
+          "--data-dir",
+          "D:/Users/YOU/.memu-memory-mcp/PROJECT"
+        ],
+        "disabled": true
+      }
+    }
+  }
+}

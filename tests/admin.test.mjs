@@ -125,3 +125,51 @@ test('conversations are explicit, durable, deduplicated and jobs expose configur
   assert.equal(status.structuredContent.backend, 'lexical')
   assert.equal(status.structuredContent.engine.installed, false)
 })
+
+test('a library pin also restricts management, aggregate metadata and conversation jobs', { timeout: 30000 }, async t => {
+  const { request, directory } = await open(t)
+  const own = (await request('portableStatus')).defaultLibraryId
+  const other = (await request('createLibrary', { name: 'Other project boundary' })).id
+  const foreign = await request('portableConversationCreate', { libraryId: other, title: 'Other project transcript' })
+  await request('portableConversationAppend', { conversationId: foreign.id, messages: [{ role: 'user', text: 'Other project evidence.' }] })
+  const foreignJob = await request('portableConsolidate', { conversationId: foreign.id })
+  const transport = new StdioClientTransport({
+    command: process.execPath,
+    args: [path.join(root, 'bin', 'memu-memory-mcp.mjs'), '--data-dir', directory, '--library', own, '--allow-management'],
+    env: { ...process.env, DSH_MEMU_RT_INDEX: 'off' }, stderr: 'pipe',
+  })
+  transport.stderr.on('data', () => {})
+  const client = new Client({ name: 'pinned-admin-test', version: '1' })
+  try {
+    await client.connect(transport)
+    const manage = (operation, payload = {}) => client.callTool({ name: 'memu_manage', arguments: { operation, payload } })
+    for (const operation of ['listGlobal', 'getActivityLog', 'getDiagnosticReport', 'setSettings', 'clearActivityLog', 'deleteLibrary', 'portableMaintenance', 'portableCurate']) {
+      const result = await manage(operation, { libraryId: own, confirmed: true, patch: { memoryBackend: 'api' } })
+      assert.equal(result.isError, true, operation)
+      assert.match(result.content[0].text, /allowlist/, operation)
+    }
+    for (const payload of [{}, { libraryId: 'global' }, { libraryId: 'all' }, { libraryId: other }]) {
+      assert.equal((await manage('portableUpload', { ...payload, base64: 'AAAA' })).isError, true)
+    }
+    const settings = await manage('getSettingsState', { libraryId: own })
+    assert.ok(!settings.isError, JSON.stringify(settings))
+    assert.deepEqual(settings.structuredContent.libraries.map(library => library.id), [own])
+    assert.ok(!JSON.stringify(settings).includes(other))
+    assert.ok(!JSON.stringify(settings).includes(foreignJob.id))
+    assert.equal((await manage('browseLibrary', { libraryId: other })).isError, true)
+    assert.ok(!(await manage('browseLibrary', { libraryId: own })).isError)
+    const created = await client.callTool({ name: 'memu_conversation', arguments: { action: 'create', title: 'Pinned conversation' } })
+    const conversationId = created.structuredContent.id
+    await client.callTool({ name: 'memu_conversation', arguments: { action: 'append', conversationId, messages: [{ role: 'user', text: 'Pinned project evidence.' }] } })
+    const job = await client.callTool({ name: 'memu_conversation', arguments: { action: 'consolidate', conversationId } })
+    assert.ok(!job.isError, JSON.stringify(job))
+    const jobs = await client.callTool({ name: 'memu_job', arguments: { action: 'list' } })
+    assert.deepEqual(jobs.structuredContent.jobs.map(item => item.id), [job.structuredContent.id])
+    const result = await client.callTool({ name: 'memu_job', arguments: { action: 'get', jobId: job.structuredContent.id } })
+    assert.ok(!result.isError, JSON.stringify(result))
+    assert.equal(result.structuredContent.scope.libraryId, own)
+    assert.equal((await client.callTool({ name: 'memu_job', arguments: { action: 'get', jobId: foreignJob.id } })).isError, true)
+  } finally {
+    await client.close()
+  }
+})
