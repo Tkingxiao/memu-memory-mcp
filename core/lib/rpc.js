@@ -41,6 +41,8 @@ import { runEnvironmentCheck, repairEnvironment, collectDiagnosticReport, SAFE_R
 import { ALL_LEXICON_ID, GLOBAL_LEXICON_ID } from './lexicon.js'
 import { lexiconSearch, lexiconSources } from './lexicon-scope.js'
 import { pageIndexSources } from './index-pages.js'
+import { integrationViews, setIntegrationConnection } from './integration-service.js'
+import { assertLibraryAccess } from './integration-access.js'
 
 let rejectionGuardWarned = false
 
@@ -851,6 +853,8 @@ async function recentSessions(ctx, limitHint) {
 
 async function dispatch(ctx, endpoint, payload = {}) {
   switch (endpoint) {
+    case 'setMemoryIntegration':
+      return setIntegrationConnection(payload.id, { enabled: payload.enabled, confirmed: payload.confirmed === true })
     case 'getState': {
       const sessionId = payload?.sessionId || null
       const binding = sessionId ? getSessionBinding(sessionId) : null
@@ -1102,6 +1106,7 @@ async function dispatch(ctx, endpoint, payload = {}) {
       // Settings never shows a conversation's own counts or the curation job list,
       // so it skips both indexes, the job directory scan, and the binding lookup.
       return {
+        integrations: integrationViews(),
         engine: engineView(),
         memuConfig: getMemuConfig(),
         summaryConfig: getSummaryConfig(),
@@ -1328,6 +1333,7 @@ async function dispatch(ctx, endpoint, payload = {}) {
     case 'setMemoryContext': {
       const sessionId = requireSessionId(payload)
       if (!getSessionBinding(sessionId)) throw new Error('no bound session')
+      if (getSessionBinding(sessionId).memoryIntegration) throw new Error('disconnect the memory integration before changing its managed context')
       const context = normalizeMemoryContext(payload?.context)
       const sceneTime = payload?.sceneTime || null
       if (sceneTime && !Number.isFinite(Date.parse(sceneTime))) throw new Error('sceneTime must be an explicit ISO date/time')
@@ -1353,6 +1359,7 @@ async function dispatch(ctx, endpoint, payload = {}) {
     }
     case 'setDomain': {
       const sessionId = requireSessionId(payload)
+      if (getSessionBinding(sessionId)?.memoryIntegration) throw new Error('disconnect the memory integration before changing its managed policy')
       const domain = payload?.domain
       const allowed = ['rp', 'coding', 'general', 'mixed']
       if (domain !== null && !allowed.includes(domain) && !String(domain || '').startsWith('project:')) {
@@ -1378,12 +1385,15 @@ async function dispatch(ctx, endpoint, payload = {}) {
       const sessionId = requireSessionId(payload)
       const libraryId = String(payload?.libraryId || '')
       if (!getLibrary(libraryId)) throw new Error('library not found')
+      assertLibraryAccess(getLibrary(libraryId), getSessionBinding(sessionId))
+      if (getSessionBinding(sessionId)?.memoryIntegration) throw new Error('disconnect the memory integration before changing its managed library')
       releaseInjected(sessionId)
       markReinjectPending(sessionId)
       return bindingView(setSessionBinding(sessionId, { libraryId }))
     }
     case 'unbindSession': {
       const sessionId = requireSessionId(payload)
+      if (getSessionBinding(sessionId)?.memoryIntegration) throw new Error('disconnect the memory integration first')
       deleteSessionBinding(sessionId)
       return { ok: true }
     }

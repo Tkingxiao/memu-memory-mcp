@@ -17,7 +17,7 @@ export const MEMU_CONFIG_KEYS = [
 ]
 
 export function memuConfigPath() {
-  return process.env.MEMU_CONFIG_ENV || process.env.MEMU_CONFIG || path.join(os.homedir(), '.memu', 'config.env')
+  return process.env.MEMU_CONFIG || path.join(os.homedir(), '.memu', 'config.env')
 }
 
 function stripQuotes(value) {
@@ -119,12 +119,18 @@ export function getSummaryConfig({ withKey = false } = {}) {
   const apiKey = String(env.MEMU_SUMMARY_API_KEY || env.MEMU_API_KEY || env[PROVIDER_ENV[provider]] || '')
   const baseUrl = String(env.MEMU_SUMMARY_BASE_URL || CHAT_BASE_URL[provider] || '').replace(/\/+$/, '')
   const model = String(env.MEMU_SUMMARY_MODEL || CHAT_MODEL[provider] || '')
+  let loopback = false
+  try {
+    const endpoint = new URL(baseUrl)
+    const hostname = endpoint.hostname.toLowerCase().replace(/^\[|\]$/g, '')
+    loopback = ['http:', 'https:'].includes(endpoint.protocol) && ['localhost', '127.0.0.1', '::1'].includes(hostname)
+  } catch {}
   const view = {
     provider,
     baseUrl,
     model,
     hasKey: Boolean(apiKey),
-    ready: Boolean(baseUrl && model && (apiKey || /^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::|\/|$)/.test(baseUrl))),
+    ready: Boolean(baseUrl && model && (apiKey || loopback)),
   }
   return withKey ? { ...view, apiKey } : view
 }

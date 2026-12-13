@@ -6,17 +6,17 @@
   var COPY = {
     zh: {
       skip: '跳到内容', brand: 'MemU 记忆', memories: '记忆总览', sync: '本地记忆',
-      syncHint: '数据保存在本机，可供不同 MCP 客户端使用', theme: '切换深浅色',
+      syncHint: '数据留在本机，与 DSH 共用同一份记忆', theme: '切换深浅色',
       backToDsh: '返回 DSH', close: '关闭', back: '返回',
-      footer: 'MemU MCP · 本地记忆工作台', opening: '正在打开记忆工作室…',
+      footer: '与 DSH 共用同一份记忆 · 本地优先', opening: '正在打开记忆工作室…',
       bootFailed: '打不开记忆工作台', reload: '重新加载', unknown: '未知错误',
       studioLabel: '记忆工作室',
     },
     en: {
       skip: 'Skip to content', brand: 'MemU Memory', memories: 'Memories', sync: 'Local memory',
-      syncHint: 'Stored locally and available to your MCP clients', theme: 'Toggle light or dark',
+      syncHint: 'Stays on this machine and is shared with DSH', theme: 'Toggle light or dark',
       backToDsh: 'Back to DSH', close: 'Close', back: 'Back',
-      footer: 'MemU MCP · Local memory studio', opening: 'Opening the memory studio…',
+      footer: 'Shares the same memory as DSH · local-first', opening: 'Opening the memory studio…',
       bootFailed: 'The memory studio failed to open', reload: 'Reload', unknown: 'Unknown error',
       studioLabel: 'MEMORY STUDIO',
     },
@@ -56,18 +56,6 @@
     }
   }
   applyCopy()
-  if (window.__MEMU_PORTABLE__) {
-    var portableLink = document.createElement('a')
-    portableLink.className = 'portable-link'
-    portableLink.href = '/conversations'
-    portableLink.textContent = locale === 'zh' ? '对话与整理' : 'Conversations'
-    document.querySelector('.topbar-actions')?.prepend(portableLink)
-    var jobsLink = document.createElement('a')
-    jobsLink.className = 'portable-link'
-    jobsLink.href = '/conversations#jobs'
-    jobsLink.textContent = locale === 'zh' ? '任务' : 'Jobs'
-    document.querySelector('.topbar-actions')?.prepend(jobsLink)
-  }
   // 导航装饰文字改走 CSS 变量，随语言切换（见 standalone.css 的 --dshm-studio-label）。
   try { document.documentElement.style.setProperty('--dshm-studio-label', JSON.stringify(copy.studioLabel || '')) } catch (e) {}
   var root = document.getElementById('root')

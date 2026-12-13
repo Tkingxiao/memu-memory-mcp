@@ -1,5 +1,7 @@
 # Portable Feature Acceptance
 
+Verification snapshot: December 13, 2026. These statuses describe this repository's portable implementation and recorded checks; configuration examples do not imply that every host was tested end to end.
+
 This table tracks the independent MCP/WebUI implementation. A feature is accepted
 only after its portable runtime path has been exercised; copied source is not a pass.
 

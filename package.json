@@ -4,6 +4,14 @@
   "description": "Portable local memory MCP server for coding agents and other MCP clients.",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Tkingxiao/memu-memory-mcp.git"
+  },
+  "homepage": "https://github.com/Tkingxiao/memu-memory-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/Tkingxiao/memu-memory-mcp/issues"
+  },
   "bin": {
     "memu-memory-mcp": "bin/memu-memory-mcp.mjs"
   },

@@ -122,6 +122,8 @@ async function captureImage(ctx, libraryId, ref, contextText, now) {
   })
 }
 
+// Portable MCP upload path. The DSH adapter reads attachment bytes from the host;
+// standalone callers already have the bytes and reuse the same bounded store.
 export async function storeImageBytes({ libraryId, data, caption = '' } = {}) {
   if (!getLibrary(libraryId)) throw new Error('unknown library')
   if (!(data instanceof Uint8Array) || !data.byteLength || data.byteLength > FILE_LIMIT) throw new Error('image must contain 1 byte to 8 MB')
@@ -132,6 +134,23 @@ export async function storeImageBytes({ libraryId, data, caption = '' } = {}) {
   return captureImage({ attachments: { readImage: async () => ({ data }) } }, libraryId, {
     mediaType: mime, bytes: data.byteLength, width: metadata.width, height: metadata.height,
   }, String(caption), Date.now())
+}
+
+export async function portableAttachment({ libraryId, sha256, original = false } = {}) {
+  if (!getLibrary(libraryId) || !SHA.test(String(sha256))) throw Object.assign(new Error('attachment not found'), { status: 404 })
+  const entries = Object.values(loadPrivateIndex(libraryId).entries || {})
+  const visible = entries.some(entry => isMemoryEligible(entry) && entry.visibility !== 'secret' && entry.disclosure !== 'never_say'
+    && visibleToSession(entry, null) && (entry.attachments || []).some(item => item.sha256 === sha256))
+  if (!visible) throw Object.assign(new Error('attachment visibility denied'), { status: 403 })
+  const blob = loadPool(libraryId).blobs[sha256]
+  if (!blob || blob.missing) return null
+  const file = blobFile(libraryId, sha256, blob.ext)
+  if (!fs.existsSync(file)) return null
+  const data = fs.readFileSync(file)
+  if (data.length > FILE_LIMIT || crypto.createHash('sha256').update(data).digest('hex') !== sha256) throw new Error('attachment integrity check failed')
+  if (original) return { data, mime: blob.mime }
+  const { default: sharp } = await import('sharp')
+  return { data: await sharp(data, { limitInputPixels: 40_000_000, animated: false }).resize({ width: 512, height: 512, fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toBuffer(), mime: 'image/webp' }
 }
 
 // Byte identity never owns queue consumption: each delivery keeps every occurrence.
@@ -555,23 +574,6 @@ export async function attachmentThumbnail(args) {
   const data = await sharp(blobFile(args.libraryId, args.sha256, blob.ext), { limitInputPixels: 40_000_000, animated: false })
     .resize({ width: 512, height: 512, fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toBuffer()
   return { data, mime: 'image/webp' }
-}
-
-export async function portableAttachment({ libraryId, sha256, original = false } = {}) {
-  if (!getLibrary(libraryId) || !SHA.test(String(sha256))) throw Object.assign(new Error('attachment not found'), { status: 404 })
-  const entries = Object.values(loadPrivateIndex(libraryId).entries || {})
-  const visible = entries.some(entry => isMemoryEligible(entry) && entry.visibility !== 'secret' && entry.disclosure !== 'never_say'
-    && visibleToSession(entry, null) && (entry.attachments || []).some(item => item.sha256 === sha256))
-  if (!visible) throw Object.assign(new Error('attachment visibility denied'), { status: 403 })
-  const blob = loadPool(libraryId).blobs[sha256]
-  if (!blob || blob.missing) return null
-  const file = blobFile(libraryId, sha256, blob.ext)
-  if (!fs.existsSync(file)) return null
-  const data = fs.readFileSync(file)
-  if (data.length > FILE_LIMIT || crypto.createHash('sha256').update(data).digest('hex') !== sha256) throw new Error('attachment integrity check failed')
-  if (original) return { data, mime: blob.mime }
-  const { default: sharp } = await import('sharp')
-  return { data: await sharp(data, { limitInputPixels: 40_000_000, animated: false }).resize({ width: 512, height: 512, fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toBuffer(), mime: 'image/webp' }
 }
 
 export function attachmentPreview(libraryId, entry) {

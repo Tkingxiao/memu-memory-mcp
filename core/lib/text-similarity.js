@@ -54,7 +54,7 @@ export const LENGTH_PRUNE_RATIO = SIMILARITY_THRESHOLDS.lengthPruneRatio
 // the reject band instead of a made-up Dice value. Partial coverage deliberately
 // reports 0: with a >0.5 length gap there is no honest way to say "same topic",
 // and a false reject on the write side is worse than a rare paraphrase bypass —
-// the residual risk (heavily reworded padding) is documented in
+// The remaining risk is heavily reworded padding that evades the write-side gate.
 export const CONTAINMENT_FLOOR = SIMILARITY_THRESHOLDS.containmentFloor
 export const CORE_COVER_FLOOR = SIMILARITY_THRESHOLDS.rejectDice
 // Below this many cleaned characters the probe has too little signal (a 4-char

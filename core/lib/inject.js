@@ -20,6 +20,9 @@ import { record, clipQuery } from './activity-log.js'
 import { readMood } from './mood.js'
 import { jaccard } from './text-similarity.js'
 import { loadPromptForDomain } from './prompts.js'
+import { memorySettings, policyPrompt } from './memory-policy.js'
+import { prepareIntegrationStep, sanitizeIntegrationMemory } from './integration-service.js'
+import { integrationHumanAllowed } from './integration-access.js'
 import { compactToolGuide } from './tool-surface.js'
 import { estTokens, packToBudget, truncateToTokens } from './budget.js'
 import { createTurnTokenLedger } from './token-measurement.js'
@@ -1447,6 +1450,7 @@ function noteInjectionReject(sessionId, reason, drift = null) {
 // 「注入评估」两条 info 记录是解释性日志，不是故障：在话痨会话里它每个无内容
 // 回合都可能来一条。同一会话同一签名 60 秒合并一条，长会话不再刷满活动日志。
 const injectionEvalNotes = new Map()
+const tokenBudgetNotes = new Map()
 
 function evalNoteOnce(sessionId, signature) {
   const last = injectionEvalNotes.get(sessionId)
@@ -1458,6 +1462,8 @@ function evalNoteOnce(sessionId, signature) {
 
 function observeInjectionMessage(sessionId, message, log) {
   if (!sessionId || message?.role !== 'user' || message.source?.kind !== `plugin:${PLUGIN}`) return false
+  // Worker notices share the plugin source but are not recall proposals.
+  if (message.source.form && message.source.form !== 'recall') return false
   const map = injectionAdmissions.get(sessionId)
   let proposal = map?.get(message.id)
   const digest = bodyDigest(message)
@@ -1620,7 +1626,7 @@ function injectionSnapshotIsCurrent(sessionId, snapshot, autoInject) {
 // memory tools it is not supposed to use, and consumes delivery state while doing
 // it — so re-enabling later would never deliver the rules.
 function admissionFor(binding) {
-  const settings = getSettings()
+  const settings = memorySettings(binding, getSettings())
   if (settings.autoInject === 'off') return null
   const scope = effectiveScope(binding)
   if (!scope.enabled) return null
@@ -1665,13 +1671,15 @@ function renderMemoryGuide(payload) {
   const binding = sessionId ? getSessionBinding(sessionId) : null
   const domain = binding ? domainOf(binding) : 'general'
   const settings = getSettings()
-  const rendered = compactToolGuide(loadPromptForDomain('system-guide', {
+  const vars = {
     mustRememberCap: settings.mustRememberCap,
     unpinBudget: settings.unpinBudgetPerSession ?? 2,
     shortTermTtlHours: settings.shortTermTtlHours ?? 72,
     anchorTokens: settings.anchorTokens,
     turnTokens: settings.turnTokens,
-  }, domain).text)
+  }
+  const rendered = compactToolGuide(policyPrompt(binding, 'system-guide', vars,
+    () => loadPromptForDomain('system-guide', vars, domain)).text)
   if (!rendered || !rendered.trim()) throw new Error('system-guide prompt is empty')
   const key = crypto.createHash('sha256')
     .update([GUIDE_PROTOCOL, domain, rendered, GUIDE_CAVEAT].join('\0'), 'utf8')
@@ -1928,7 +1936,7 @@ async function injectInboundForStep({ agent, decision, turn, signal, log, ctx })
   const binding = getSessionBinding(sessionId)
   if (!binding || binding.libraryId !== before.libraryId) return decision
   const scope = effectiveScope(binding)
-  const settings = getSettings()
+  const settings = memorySettings(binding, getSettings())
   const keys = batch.map(item => item.key)
   const priorOutcome = binding.lastInboundOutcome
   const sameBatch = JSON.stringify(priorOutcome?.keys) === JSON.stringify(keys)
@@ -2249,7 +2257,31 @@ function queueNativeForStep({ agent, messages, turn, step, ctx, log }) {
   }
 }
 
-export async function injectForStep({ agent, decision, turn, step, signal, log = null, ctx = null }) {
+export async function injectForStep(payload) {
+  const sessionId = payload.agent?.session?.header?.id
+  try {
+    const preparation = prepareIntegrationStep(payload)
+    if (preparation) await preparation
+  } catch (error) {
+    const message = `memory integration preparation failed: ${error?.message || error}`
+    try { (payload.log || (value => payload.ctx?.logger?.warn?.(value)))(message) } catch {}
+    if (getSessionBinding(sessionId)) setRecallError(sessionId, message)
+    return payload.decision
+  }
+  const binding = getSessionBinding(sessionId)
+  if (!binding?.memoryIntegration || !Array.isArray(payload.decision?.messages)) return injectForStepImpl(payload)
+  const replaced = new Map()
+  const messages = payload.decision.messages.map(message => {
+    if (message?.role !== 'user' || message.source?.kind !== 'user' || integrationHumanAllowed(binding, message)) return message
+    const filtered = { ...message, source: { ...message.source, kind: 'plugin:integration-context' } }
+    replaced.set(filtered, message)
+    return filtered
+  })
+  const result = await injectForStepImpl({ ...payload, decision: { ...payload.decision, messages } })
+  return { ...result, messages: result.messages.map(message => replaced.get(message) || message) }
+}
+
+async function injectForStepImpl({ agent, decision, turn, step, signal, log = null, ctx = null }) {
   if (!decision || decision.kind !== 'enter' || signal?.aborted) return decision
   if (!Array.isArray(decision.messages)) return decision
   const header = agent?.session?.header
@@ -2636,7 +2668,7 @@ export function registerInjection(ctx) {
       }
       return decision
     }
-    return ensureUnifiedGuide(ctx, payload, injected)
+    return sanitizeIntegrationMemory(stepSessionId, ensureUnifiedGuide(ctx, payload, injected))
   }, { prepend: true })
   disposers.push(offPre)
 
@@ -2649,7 +2681,8 @@ export function registerInjection(ctx) {
     try {
       const eventSessionId = session?.header?.id
       if (event?.type === 'user/message') {
-        if (event.data?.role === 'user' && event.data.source?.kind === 'user' && event.data.id) {
+        if (event.data?.role === 'user' && event.data.source?.kind === 'user' && event.data.id
+          && integrationHumanAllowed(getSessionBinding(eventSessionId), event.data)) {
           const seen = nativeAdmissions.get(eventSessionId) || new Map()
           seen.set(event.data.id, bodyDigest(event.data))
           while (seen.size > 2048) seen.delete(seen.keys().next().value)
@@ -2658,7 +2691,7 @@ export function registerInjection(ctx) {
         }
         // 看见自己投出去的那条消息被追加进转录 = 这一轮真的发出去了。
         observeInjectionMessage(eventSessionId, event?.data, message => ctx.logger?.warn?.(`dsh-memu-memory: ${message}`))
-        if (event.data?.source?.kind === 'user') {
+        if (event.data?.source?.kind === 'user' && integrationHumanAllowed(getSessionBinding(eventSessionId), event.data)) {
           // Memory precedes the human in first-step projection. Both have to arrive.
           noteNativeUserMessages(eventSessionId, [event.data], { admitted: true })
           for (const proposal of injectionAdmissions.get(eventSessionId)?.values() || []) {
@@ -2676,7 +2709,13 @@ export function registerInjection(ctx) {
       }
       if (event?.type === 'turn/end') {
         const metrics = injectionTokenDiagnostics(eventSessionId, event.data?.turn)
-        if (metrics.messages || metrics.requestUsage.requests) {
+        const signature = JSON.stringify(metrics)
+        const previous = tokenBudgetNotes.get(eventSessionId)
+        if ((metrics.messages || metrics.requestUsage.requests)
+          && (!previous || previous.signature !== signature || Date.now() - previous.at >= 60_000)) {
+          // Preset and deployment listeners may observe the same turn end.
+          tokenBudgetNotes.set(eventSessionId, { signature, at: Date.now() })
+          while (tokenBudgetNotes.size > 128) tokenBudgetNotes.delete(tokenBudgetNotes.keys().next().value)
           const detail = { sessionId: eventSessionId, ...metrics }
           record({ kind: 'system', scope: 'private', sessionId: eventSessionId, ok: true,
             message: '记忆 token 预算观测 · actual=unverified', detail })

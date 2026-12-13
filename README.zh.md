@@ -16,13 +16,14 @@
 
 MemU Memory MCP 保存跨对话的事实、偏好、决定和未完成承诺。它是独立运行的 stdio MCP 服务，使用自己的数据目录，并提供本地 WebUI 来浏览、编辑和复核记忆。
 
-记忆引擎和 WebUI 移植自 [dsh-memu-memory](https://github.com/Tkingxiao/dsh-memu-memory)，运行时无需 DSH。默认词法召回开箱即用，不需要 Python、模型下载或 API 密钥；也可以按需启用本地或远程向量召回。
+记忆引擎和 WebUI 移植自 [dsh-memu-memory](https://github.com/Tkingxiao/dsh-memu-memory)，源代码基线为其公开的 [v1.5.0 版本](https://github.com/Tkingxiao/dsh-memu-memory/tree/v1.5.0)。本仓库提供独立 MCP 服务和 WebUI，运行时无需 DSH。默认词法召回不需要 Python、模型下载或 API 密钥；也可以按需启用本地或远程向量召回。
 
 ## 快速开始
 
-需要 **Node.js 22+** 和支持 stdio MCP 的客户端。项目尚未正式发布，目前从源码目录安装：
+需要 **Node.js 22+** 和支持 stdio MCP 的客户端。GitHub 源码仓库已公开，npm 包尚未发布。克隆并构建：
 
-```powershell
+```sh
+git clone https://github.com/Tkingxiao/memu-memory-mcp.git
 cd memu-memory-mcp
 npm ci
 npm run build
@@ -138,4 +139,4 @@ npm run test:package
 
 ## 许可
 
-MIT。适配层许可见 [LICENSE](LICENSE)，随包核心许可见 [core/LICENSE](core/LICENSE)。记忆引擎、工作台、图标和示例截图来自 [dsh-memu-memory](https://github.com/Tkingxiao/dsh-memu-memory)。
+MIT。适配层许可见 [LICENSE](LICENSE)，随包核心许可见 [core/LICENSE](core/LICENSE)。记忆引擎、工作台、图标和示例截图来自 [dsh-memu-memory](https://github.com/Tkingxiao/dsh-memu-memory)；来源版本和独立适配内容见[移植审查](docs/porting-audit.md)。

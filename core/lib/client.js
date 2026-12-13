@@ -542,6 +542,19 @@ window.__ModuleLoader__.load({
       settingsGroupSession: '会话与界面',
       settingsGroupSessionDesc: '新会话提示、默认记忆范围与侧边栏设置入口。',
       settingsGroupIntegration: '集成',
+      memoryConsumer: '日常记忆接管',
+      memoryConsumerConnect: '使用 MemU 记忆',
+      memoryConsumerDisconnect: '迁回 dsh-fish 并断开',
+      memoryConsumerConfirm: '连接 MemU？',
+      memoryConsumerDetails: '先保存并验证备份，再迁移日常记忆；校验目标后删除源端日常记忆。连接时由 MemU 接管保存、整理和召回，断开时迁回 dsh-fish。两边一起生效，成长账本、身份和原文档案继续保留。',
+      memoryConsumerReturn: '迁回 dsh-fish 并断开？',
+      memoryConsumerRetry: '重试迁移',
+      memoryConsumerPaused: '记忆迁移未完成',
+      memoryConsumerConnected: '已连接',
+      memoryConsumerDetected: '已识别',
+      memoryConsumerAwaiting: '等待 fish 确认',
+      memoryConsumerAwaitingHint: '已向 fish 提交连接申请，请到 fish 设置页确认后生效。',
+      memoryConsumerIncompatible: '缺少所需能力',
       settingsGroupIntegrationDesc: '对外暴露的消息工具白名单。',
       autoInject: '注入模式',
       privateTopK: '私有记忆组数上限',
@@ -783,6 +796,13 @@ window.__ModuleLoader__.load({
       managedVector: '受管本地向量模型',
       managedVectorHint: '下载固定制品到插件数据目录；选择只记录待切换模型，切换会创建新向量空间并保留旧空间。',
       managedVectorDownload: '下载并校验',
+      managedVectorNotDownloaded: '未下载',
+      managedVectorDownloadFailed: '下载失败',
+      managedVectorDownloadRetry: '重试下载',
+      managedVectorDownloadCancelled: '下载已取消',
+      managedVectorNeedsDownload: '需重新下载',
+      managedVectorSelected: '已选待切换',
+      managedVectorNoSource: '暂无可用下载源',
       managedVectorSelect: '选择待切换',
       managedVectorSwitch: '切换并重建',
       managedVectorRollback: '回滚上一空间',
@@ -793,7 +813,7 @@ window.__ModuleLoader__.load({
       managedVectorPending: '待核验',
       managedVectorUnavailable: '不可用',
       managedVectorSizePending: '大小待核验',
-      managedVectorFailure: '切换失败',
+      managedVectorFailure: '操作失败',
       managedVectorRuntimeHint: '没有检测到已核实的本地运行时。点「下载运行时」把目录里 pin 住的制品装进插件数据目录：不需要手动设置 DSH_MEMU_EMBED_RUNTIME_DIR，也不需要另起 Ollama。',
       managedVectorRuntimeMissing: '运行时未安装',
       managedVectorRuntimeInstalling: '运行时安装中',
@@ -813,7 +833,7 @@ window.__ModuleLoader__.load({
       managedVectorRuntimeTitle: '运行环境',
       managedVectorModelsTitle: '模型',
       managedVectorSource: '下载来源',
-      managedVectorSourceHint: '同一个固定 commit 的同一批文件；换来源不改向量空间——每个文件都要过目录里 pin 住的 sha256。',
+      managedVectorSourceHint: '模型文件的下载渠道；每个来源均校验文件完整性。',
       managedVectorReady: '已就绪',
       vectorRebuildTitle: '重建进度',
       vectorStagePreparing: '准备中',
@@ -1766,6 +1786,19 @@ window.__ModuleLoader__.load({
       settingsGroupSession: 'Session & interface',
       settingsGroupSessionDesc: 'New-session prompt, default memory scope and sidebar settings entry.',
       settingsGroupIntegration: 'Integration',
+      memoryConsumer: 'Daily memory backend',
+      memoryConsumerConnect: 'Use MemU memory',
+      memoryConsumerDisconnect: 'Move back to dsh-fish and disconnect',
+      memoryConsumerConfirm: 'Connect MemU?',
+      memoryConsumerDetails: 'Save and verify backups, transfer daily memory, verify the target, then remove the source copy. Connecting delegates storage, consolidation and recall to MemU; disconnecting moves memory back to dsh-fish. Both plugins switch together. Growth events, identity and conversation archives remain intact.',
+      memoryConsumerReturn: 'Move back to dsh-fish and disconnect?',
+      memoryConsumerRetry: 'Retry migration',
+      memoryConsumerPaused: 'Memory migration incomplete',
+      memoryConsumerConnected: 'Connected',
+      memoryConsumerDetected: 'Detected',
+      memoryConsumerAwaiting: 'Awaiting fish confirmation',
+      memoryConsumerAwaitingHint: 'Request sent to fish. Confirm it in fish settings to apply.',
+      memoryConsumerIncompatible: 'Required capabilities unavailable',
       settingsGroupIntegrationDesc: 'External message tool allowlist.',
       autoInject: 'Injection mode',
       privateTopK: 'Private memory group limit',
@@ -2007,6 +2040,13 @@ window.__ModuleLoader__.load({
       managedVector: 'Managed local vector model',
       managedVectorHint: 'Download pinned artifacts into plugin data; selection only records a pending profile. Switching rebuilds a new vector space and keeps the old one.',
       managedVectorDownload: 'Download and verify',
+      managedVectorNotDownloaded: 'Not downloaded',
+      managedVectorDownloadFailed: 'Download failed',
+      managedVectorDownloadRetry: 'Retry download',
+      managedVectorDownloadCancelled: 'Download cancelled',
+      managedVectorNeedsDownload: 'Download again',
+      managedVectorSelected: 'Selected for switching',
+      managedVectorNoSource: 'No download source available',
       managedVectorSelect: 'Select pending',
       managedVectorSwitch: 'Switch and rebuild',
       managedVectorRollback: 'Rollback previous space',
@@ -2017,7 +2057,7 @@ window.__ModuleLoader__.load({
       managedVectorPending: 'Pending verification',
       managedVectorUnavailable: 'Unavailable',
       managedVectorSizePending: 'Size pending verification',
-      managedVectorFailure: 'Switch failed',
+      managedVectorFailure: 'Operation failed',
       managedVectorRuntimeHint: 'No verified local runtime was found. Download runtime fetches the pinned artifacts from the catalog into plugin data; no DSH_MEMU_EMBED_RUNTIME_DIR and no Ollama needed.',
       managedVectorRuntimeMissing: 'Runtime not installed',
       managedVectorRuntimeInstalling: 'Installing runtime',
@@ -2036,7 +2076,7 @@ window.__ModuleLoader__.load({
       managedVectorSpeed: 'Speed',
       managedVectorRuntimeTitle: 'Runtime',
       managedVectorSource: 'Download source',
-      managedVectorSourceHint: 'The same files from one pinned commit. Switching source does not change the vector space: every file is verified against the sha256 pinned in the catalog.',
+      managedVectorSourceHint: 'Where model files are downloaded. Files from every source are checked for integrity.',
       managedVectorModelsTitle: 'Models',
       managedVectorReady: 'Ready',
       vectorRebuildTitle: 'Rebuild progress',
@@ -3132,9 +3172,17 @@ html[data-standalone]:has(.dshm-root.is-graph-navless) .stage{padding-left:28px;
 .dshm-step-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dshm-step-title{font-size:12.5px;font-weight:650;line-height:1.35}
 .dshm-step-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.dshm-model-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
-.dshm-model{border:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.16));border-radius:14px;padding:14px 16px;background:var(--dsw-alias-bg-layer-1,rgba(127,127,127,.04));display:flex;flex-direction:column;gap:8px}
+.dshm-model-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
+.dshm-model{min-width:0;border:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.16));border-radius:8px;padding:14px 16px;background:var(--dsw-alias-bg-layer-1,rgba(127,127,127,.04));display:flex;flex-direction:column;gap:10px;overflow-wrap:anywhere}
 .dshm-model-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px}
+.dshm-model-footer{display:flex;flex-direction:column;gap:8px;margin-top:auto}
+.dshm-model-sources{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-height:34px;font-size:12px}
+.dshm-model-source-label{color:var(--dsw-alias-label-secondary,rgba(127,127,127,.8));font-size:11.5px}
+.dshm-model-sources .dshm-nav-list{min-width:0;flex-wrap:wrap}
+.dshm-model-sources .dshm-nav-item{white-space:normal;overflow-wrap:anywhere}
+.dshm-model-error{font-size:12px;color:var(--dsw-alias-label-error,#c0392b)}
+.dshm-model .dshm-step-actions{min-height:34px}
+.dshm-model .dshm-btn{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .dshm-primary-lg{min-height:38px;padding:0 20px;font-size:13px;border-radius:11px}
 .dshm-cta-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
 .dshm-rebuild{border-color:color-mix(in srgb,var(--dsw-alias-brand-primary,#2563eb) 28%,transparent)}
@@ -3471,10 +3519,10 @@ html[data-standalone]:has(.dshm-root.is-graph-navless) .stage{padding-left:28px;
         h('div', { style: { ...S.barFill, width: `${pct}%` } }))
     }
 
-    function Button({ children, onClick, disabled, primary, style, title, type = 'button', 'aria-pressed': ariaPressed }) {
+    function Button({ children, onClick, disabled, primary, style, title, className = '', type = 'button', 'aria-pressed': ariaPressed }) {
       return h('button', {
         type,
-        className: 'dshm-btn',
+        className: ['dshm-btn', className].filter(Boolean).join(' '),
         // Without this the prop never reaches the node, and every hover hint on
         // the surface silently stops working.
         title,
@@ -7406,6 +7454,8 @@ const SOURCE_LABELS = { user_said: 'sourceUserSaid', inferred: 'sourceInferred',
       const [error, setError] = React.useState('')
       const [busy, setBusy] = React.useState(false)
       const [vectorOperation, setVectorOperation] = React.useState('')
+      const [integrationConfirm, setIntegrationConfirm] = React.useState(null)
+      const [integrationBusy, setIntegrationBusy] = React.useState(false)
       const [vectorError, setVectorError] = React.useState('')
       // 每张卡片各自记下载来源；没选过就用目录的默认顺序（第一个已固定的 provider）。
       const [vectorProvider, setVectorProvider] = React.useState({})
@@ -8445,6 +8495,9 @@ const SOURCE_LABELS = { user_said: 'sourceUserSaid', inferred: 'sourceInferred',
       const latestVersions = (versionInfo?.versions || []).slice(0, 3)
       const memuConfig = state.memuConfig || { providers: [] }
       const localVector = state.localVector || { catalog: [], installations: {}, vector: {} }
+      const vectorBusy = busy || Boolean(vectorOperation)
+        || ['downloading', 'verifying', 'installing'].includes(localVector.runtime?.status)
+        || Object.values(localVector.installations || {}).some(item => ['downloading', 'verifying'].includes(item.status))
       const requestedModel = localVector.vector?.requested?.catalogId
       const requestedInstall = localVector.installations?.[requestedModel] || {}
       const vectorCanSwitch = localVector.runtime?.ready === true && requestedInstall.installed === true && requestedInstall.fingerprintMatches !== false
@@ -8867,14 +8920,7 @@ const SOURCE_LABELS = { user_said: 'sourceUserSaid', inferred: 'sourceInferred',
             h(Button, { onClick: saveConfig, disabled: configBusy, primary: true, className: 'dshm-primary-lg' }, t('saveConfig')),
             h(Button, { onClick: testConfig, disabled: configBusy }, t('testConfig')),
             h(Button, { onClick: clearKey, disabled: configBusy, style: S.ghost }, t('clearKey')))
-          : null,
-        window.__MEMU_PORTABLE__ ? h(React.Fragment, null,
-          h(Field, { label: t('summaryModel') }, h('input', { style: S.input, value: draft.summaryModel || '', onChange: e => setConfig('summaryModel', e.target.value) })),
-          h(Field, { label: t('summaryBaseUrl') }, h('input', { style: S.input, value: draft.summaryBaseUrl || '', onChange: e => setConfig('summaryBaseUrl', e.target.value) })),
-          h(Field, { label: t('summaryApiKey') }, h('input', { type: 'password', style: S.input, value: draft.summaryApiKey || '', onChange: e => setConfig('summaryApiKey', e.target.value) })),
-          h(Button, { onClick: saveConfig, disabled: configBusy }, t('saveConfig')),
-          memoryBackend === 'api' && !isLocalEmbed ? h(Button, { onClick: async () => { try { const job = await call('rebuildRemoteIndex', { confirmed: true }); setConfigNotice('Job: ' + job.id) } catch (error) { setError(String(error.message || error)) } } }, 'Rebuild remote index') : null,
-        ) : null),
+          : null),
         memoryBackend === 'api' && isLocalEmbed ? h(Section, {
           title: t('managedVector'),
           desc: t('managedVectorHint'),
@@ -8890,13 +8936,13 @@ const SOURCE_LABELS = { user_said: 'sourceUserSaid', inferred: 'sourceInferred',
           h('div', { className: 'dshm-cta-row' },
             h(Button, {
               onClick: managedVectorSwitch,
-              disabled: busy || !vectorCanSwitch || !localVector.vector?.requested,
+              disabled: vectorBusy || !vectorCanSwitch || !localVector.vector?.requested,
               primary: true,
               className: 'dshm-primary-lg',
               title: t(vectorCanSwitch ? 'managedVectorSwitch' : 'managedVectorSwitchBlocked'),
             }, actionLabel('switch', t('managedVectorSwitch'))),
             localVector.vector?.active
-              ? h(Button, { onClick: managedVectorRollback, disabled: busy, title: t('managedVectorRollback'), style: S.ghost }, actionLabel('rollback', t('managedVectorRollback')))
+              ? h(Button, { onClick: managedVectorRollback, disabled: vectorBusy, title: t('managedVectorRollback'), style: S.ghost }, actionLabel('rollback', t('managedVectorRollback')))
               : null,
             h('span', { style: { ...S.muted, color: vectorCanSwitch ? V.textDim : V.warn } },
               t(vectorCanSwitch ? 'managedVectorPrerequisites' : 'managedVectorSwitchBlocked'))),
@@ -9009,9 +9055,9 @@ const SOURCE_LABELS = { user_said: 'sourceUserSaid', inferred: 'sourceInferred',
                       role: 'tab',
                       title: t('managedVectorRuntimeSourceHint'),
                       'aria-selected': chosenRuntimeSource === item.id,
-                      disabled: busy || downloading,
+                      disabled: vectorBusy,
                       className: `dshm-nav-item${chosenRuntimeSource === item.id ? ' on' : ''}`,
-                      onClick: () => setRuntimeSource(item.id),
+                      onClick: () => { setRuntimeSource(item.id); setActionArmed('') },
                     }, item.label))),
                   h('div', { style: { ...S.muted, marginTop: 4, lineHeight: 1.5 } }, t('managedVectorRuntimeSourceHint')))
                 : null,
@@ -9023,7 +9069,7 @@ const SOURCE_LABELS = { user_said: 'sourceUserSaid', inferred: 'sourceInferred',
                   ? h('div', { className: 'dshm-step-actions' },
                     h(Button, {
                       onClick: managedVectorRuntimeInstall,
-                      disabled: busy,
+                      disabled: vectorBusy,
                       primary: true,
                       title: paused || stopped ? t('managedVectorResume') : t('managedVectorRuntimeInstall'),
                     }, actionLabel('runtime', paused || stopped ? t('managedVectorResume') : t('managedVectorRuntimeInstall'))))
@@ -9045,12 +9091,21 @@ const SOURCE_LABELS = { user_said: 'sourceUserSaid', inferred: 'sourceInferred',
                 const canSelect = install.installed === true && install.fingerprintMatches !== false
                 const pendingArtifact = entry.availability === 'pending' || (entry.pendingReasons || []).length > 0
                 const providers = entry.providers || []
-                const chosenSource = vectorProvider[entry.id] || providers[0]?.id || ''
+                const chosenSource = providers.some(item => item.id === vectorProvider[entry.id])
+                  ? vectorProvider[entry.id] : providers[0]?.id || ''
+                const working = ['downloading', 'verifying'].includes(install.status)
+                const retry = ['failed', 'degraded', 'cancelled'].includes(install.status)
+                const statusKey = install.installed ? 'managedVectorInstalled'
+                  : pendingArtifact ? 'managedVectorPending'
+                    : ({ absent: 'managedVectorNotDownloaded', downloading: 'managedVectorDownloading',
+                        verifying: 'managedVectorVerifying', failed: 'managedVectorDownloadFailed',
+                        degraded: 'managedVectorNeedsDownload', cancelled: 'managedVectorDownloadCancelled' })[install.status]
+                      || (entry.availability === 'available' ? 'managedVectorNotDownloaded' : 'managedVectorUnavailable')
+                const downloadLabel = working ? t(statusKey) : t(retry ? 'managedVectorDownloadRetry' : 'managedVectorDownload')
                 const bytes = Number(entry.totalBytes)
                 const sizeText = bytes > 0
                   ? (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(bytes >= 10485760 ? 0 : 1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`)
                   : t('managedVectorSizePending')
-                const statusText = install.installed ? t('managedVectorInstalled') : pendingArtifact ? t('managedVectorPending') : (install.status || entry.availability || t('managedVectorUnavailable'))
                 return h('div', { key: entry.id, className: 'dshm-model' },
                   h('div', null,
                     h('div', { className: 'dshm-step-title' }, entry.displayName || entry.id),
@@ -9058,32 +9113,36 @@ const SOURCE_LABELS = { user_said: 'sourceUserSaid', inferred: 'sourceInferred',
                       h(Tag, null, `${entry.dimension || '?'}d`),
                       (entry.languages || []).length ? h(Tag, null, (entry.languages || []).join(' · ')) : null,
                       h(Tag, null, sizeText),
-                      h(Tag, install.installed ? { tone: 'info' } : pendingArtifact ? { tone: 'warn' } : null, statusText),
+                      h(Tag, install.installed || working ? { tone: 'info' } : pendingArtifact || retry ? { tone: 'warn' } : null, t(statusKey)),
                       isActive ? h(Tag, { tone: 'info' }, t('managedVectorActive')) : null,
                       isRequested ? h(Tag, { tone: 'warn' }, t('managedVectorRequested')) : null)),
-                  // 多个已固定来源才能选（只有一个就没有「选」这件事）。默认是目录顺序的
-                  // 第一个，也就是 Qwen3 卡片上的 hf-mirror；换源不改向量空间——每个文件
-                  // 都要过同一个 pin 住的 sha256。
-                  providers.length > 1 ? h('div', { className: 'dshm-nav-list is-row', role: 'tablist', 'aria-label': t('managedVectorSource') },
-                    providers.map(item => h('button', {
-                      key: item.id,
-                      type: 'button',
-                      role: 'tab',
-                      title: t('managedVectorSourceHint'),
-                      'aria-selected': chosenSource === item.id,
-                      disabled: busy || install.installed,
-                      className: `dshm-nav-item${chosenSource === item.id ? ' on' : ''}`,
-                      onClick: () => setVectorProvider(current => ({ ...current, [entry.id]: item.id })),
-                    }, item.label))) : null,
-                  h('div', { className: 'dshm-step-actions' },
-                    !install.installed && entry.availability === 'available'
-                      ? h(Button, { onClick: () => managedVectorDownload(entry.id, providers.length > 1 ? chosenSource : ''), disabled: busy, primary: true, title: t('managedVectorDownload') }, actionLabel(`download:${entry.id}`, t('managedVectorDownload')))
-                      : null,
-                    canSelect && !isActive
-                      ? h(Button, { onClick: () => managedVectorSelect(entry.id), disabled: busy, title: t('managedVectorSelect'), style: S.ghost }, t('managedVectorSelect'))
-                      : null),
+                  h('div', { className: 'dshm-model-footer' },
+                    h('div', { className: 'dshm-model-sources' },
+                      h('span', { className: 'dshm-model-source-label' }, t('managedVectorSource')),
+                      providers.length > 1
+                        ? h('div', { className: 'dshm-nav-list is-row', role: 'tablist', 'aria-label': `${t('managedVectorSource')} · ${entry.displayName || entry.id}` },
+                          providers.map(item => h('button', {
+                            key: item.id, type: 'button', role: 'tab', title: t('managedVectorSourceHint'),
+                            'aria-selected': chosenSource === item.id,
+                            disabled: vectorBusy || install.installed,
+                            className: `dshm-nav-item${chosenSource === item.id ? ' on' : ''}`,
+                            onClick: () => { setVectorProvider(current => ({ ...current, [entry.id]: item.id })); setActionArmed('') },
+                          }, item.label)))
+                        : h('span', { title: t('managedVectorSourceHint') }, providers[0]?.label || t('managedVectorNoSource'))),
+                    h('div', { className: 'dshm-step-actions' },
+                      !install.installed && entry.availability === 'available' && !pendingArtifact
+                        ? h(Button, { onClick: () => managedVectorDownload(entry.id, chosenSource),
+                          disabled: vectorBusy || working || !providers.length,
+                          title: providers.length ? downloadLabel : t('managedVectorNoSource') },
+                          working ? downloadLabel : actionLabel(`download:${entry.id}`, downloadLabel))
+                        : null,
+                      canSelect && !isActive
+                        ? h(Button, { onClick: () => managedVectorSelect(entry.id), disabled: vectorBusy || isRequested,
+                          title: t(isRequested ? 'managedVectorSelected' : 'managedVectorSelect') },
+                          t(isRequested ? 'managedVectorSelected' : 'managedVectorSelect'))
+                        : null)),
                   install.error?.message || (entry.pendingReasons || []).length
-                    ? h('div', { style: S.muted, role: 'status' }, install.error?.message || (entry.pendingReasons || []).join('；'))
+                    ? h('div', { className: 'dshm-model-error', role: 'status' }, install.error?.message || (entry.pendingReasons || []).join('；'))
                     : null,
                   renderVectorProgress(install.progress, false, 'model:' + entry.id))
               })))
@@ -9323,6 +9382,15 @@ const SOURCE_LABELS = { user_said: 'sourceUserSaid', inferred: 'sourceInferred',
           h('option', { value: 'global' }, t('sessionDefaultGlobal')), h('option', { value: 'both' }, t('sessionDefaultBoth')))),
         h(Field, { label: t('sidebarSettings') }, h(Toggle, { checked: settings.sidebarSettings === true, label: t('sidebarSettings'), onChange: value => setSetting('sidebarSettings', value) }))),
       settingsGroup(t('settingsGroupIntegration'), t('settingsGroupIntegrationDesc'),
+        ...(state.integrations || []).map(integration => h(Field, { key: integration.id, label: integration.label, controlOnly: true },
+          h('div', { className: 'dshm-library-actions' },
+            h('span', null, integration.label),
+            h('span', { role: 'status' }, integration.pending ? t('memoryConsumerAwaiting') : integration.paused ? t('memoryConsumerPaused') : integration.connected ? t('memoryConsumerConnected') : integration.compatible ? t('memoryConsumerDetected') : t('memoryConsumerIncompatible')),
+            h(Button, { disabled: integrationBusy || !integration.compatible, onClick: async () => {
+              setIntegrationConfirm({ ...integration, enabled: integration.paused ? integration.transfer?.to === 'memu' : !integration.connected })
+            } }, t(integration.paused ? 'memoryConsumerRetry' : integration.connected ? 'memoryConsumerDisconnect' : 'memoryConsumerConnect'))),
+          integration.transfer?.phase === 'complete' ? h('p', { className: 'dshm-hint' }, integration.transfer.backup) : null,
+          integration.lastError ? h('p', { className: 'dshm-error', role: 'alert' }, integration.lastError) : null)),
         h(Field, { label: t('inboundToolNames') }, h(InboundToolsInput, {
           names: settings.inboundToolNames || [], onChange: values => setSetting('inboundToolNames', values),
         }))),
@@ -10458,6 +10526,23 @@ const SOURCE_LABELS = { user_said: 'sourceUserSaid', inferred: 'sourceInferred',
         'data-dshm-surface': embedded ? 'sidebar' : 'dialog',
         style: { '--dshm-nav-h': `${NAV_ITEM_H}px`, '--dshm-nav-gap': `${NAV_GAP}px` },
       },
+      integrationConfirm ? h(Modal, { title: `${integrationConfirm.label} · ${t(integrationConfirm.enabled ? 'memoryConsumerConfirm' : 'memoryConsumerReturn')}`,
+        onClose: () => { if (!integrationBusy) setIntegrationConfirm(null) },
+        footer: h(React.Fragment, null,
+          h(Button, { disabled: integrationBusy, onClick: () => setIntegrationConfirm(null) }, t('cancelDelete')),
+          h(Button, { primary: true, disabled: integrationBusy, onClick: async () => {
+            setIntegrationBusy(true)
+            try {
+              const result = await call('setMemoryIntegration', { id: integrationConfirm.id, enabled: integrationConfirm.enabled, confirmed: true })
+              notifyMemoryWrite('integration')
+              adoptState(await call('getSettingsState', {}))
+              setIntegrationConfirm(null)
+              // fish 只接受主人在它自己的设置页确认；这里把待确认状态说清楚，别当成已连接。
+              if (result?.awaitingConfirmation) setError(t('memoryConsumerAwaitingHint'))
+            }
+            catch (error) { setError(String(error?.message || error)); adoptState(await call('getSettingsState', {})) }
+            finally { setIntegrationBusy(false) }
+          } }, t(integrationConfirm.enabled ? 'memoryConsumerConnect' : 'memoryConsumerDisconnect'))) }, h('p', null, t('memoryConsumerDetails'))) : null,
       h('div', { className: 'dshm-shell' },
         h('nav', { className: 'dshm-nav', role: 'tablist', 'aria-orientation': 'vertical' },
           // 贴在左导航右边缘的收起小块：收起后本身仍留一条窄边，可随时展开。
@@ -10479,7 +10564,7 @@ const SOURCE_LABELS = { user_said: 'sourceUserSaid', inferred: 'sourceInferred',
               style: { transform: `translateY(${page * (NAV_ITEM_H + NAV_GAP)}px)` },
               'aria-hidden': true,
             }),
-            pageDefs.map((p, i) => window.__MEMU_PORTABLE__ && [PAGE.folders, PAGE.help].includes(i) ? null : h('button', {
+            pageDefs.map((p, i) => h('button', {
               key: p.overline,
               type: 'button',
               role: 'tab',
@@ -11457,10 +11542,6 @@ const SOURCE_LABELS = { user_said: 'sourceUserSaid', inferred: 'sourceInferred',
       const ctx = {
         standalone: true, get: () => undefined,
         connection: { rpc: { call: async (_path, endpoint, payload) => {
-          if (window.__MEMU_PORTABLE__ && endpoint === 'setup' && payload?.confirmed !== true) {
-            if (!window.confirm(String(navigator.language || '').startsWith('zh') ? '安装固定版本的记忆引擎及其依赖到本服务的数据目录？' : 'Install the pinned memory engine and dependencies in this server data directory?')) throw new Error('Installation cancelled')
-            payload = { ...(payload || {}), confirmed: true }
-          }
           const response = await fetch('/dsh-memu-memory/' + endpoint, {
             method: 'POST', credentials: 'same-origin', keepalive: true,
             headers: { 'content-type': 'application/json' },

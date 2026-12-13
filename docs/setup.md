@@ -6,9 +6,11 @@
 
 ## 安装服务
 
-项目尚未正式发布到 npm。从源码目录安装运行：
+GitHub 源码仓库已公开，npm 包尚未发布。克隆项目并在仓库目录运行：
 
-```powershell
+```sh
+git clone https://github.com/Tkingxiao/memu-memory-mcp.git
+cd memu-memory-mcp
 npm ci
 npm run build
 node bin/memu-memory-mcp.mjs --help

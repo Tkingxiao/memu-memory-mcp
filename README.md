@@ -16,13 +16,14 @@
 
 MemU Memory MCP stores facts, preferences, decisions and open commitments across conversations. It runs as a standalone stdio MCP server with its own data directory and a local WebUI for browsing, editing and reviewing memory.
 
-The memory engine and WebUI come from [dsh-memu-memory](https://github.com/Tkingxiao/dsh-memu-memory). DSH is not required. Lexical recall works out of the box, without Python, a model download or an API key; local and remote embeddings are optional.
+The engine and WebUI are adapted from [dsh-memu-memory](https://github.com/Tkingxiao/dsh-memu-memory), using its public [v1.5.0 release](https://github.com/Tkingxiao/dsh-memu-memory/tree/v1.5.0) as the source baseline. This repository adds a portable MCP server and standalone WebUI; DSH is not required. Lexical recall works without Python, model downloads or API keys. Local and remote embeddings are optional.
 
 ## Quick Start
 
-Requires **Node.js 22+** and a client with stdio MCP support. The project has not had a formal release; install from the source checkout:
+Requires **Node.js 22+** and a client with stdio MCP support. The source repository is public; an npm package has not been released. Clone and build it with:
 
-```powershell
+```sh
+git clone https://github.com/Tkingxiao/memu-memory-mcp.git
 cd memu-memory-mcp
 npm ci
 npm run build
@@ -120,7 +121,7 @@ Write tools are omitted in read-only mode; library creation is omitted when libr
 
 ## Documentation
 
-- [Client setup](docs/setup.md) and [integration reference](docs/integrations.md): configuration, scopes and native shortcuts (Chinese).
+- [Client setup](docs/setup.md) and [integration reference](docs/integrations.md) (Chinese): configuration, scopes and native shortcuts.
 - [Memory policy](docs/memory-policy.md), [data layout](docs/data-layout.md) and [WebUI](docs/webui.md): storage and operating boundaries.
 - [Capabilities](docs/capabilities.md), [architecture](docs/architecture.md) and [porting audit](docs/porting-audit.md): verification and implementation notes.
 - [Maintenance](docs/maintenance.md) and [repository guide](AGENTS.md): development and core updates.
@@ -138,4 +139,4 @@ Build verifies the bundled `core/` snapshot without reading a neighboring checko
 
 ## License
 
-MIT. See [LICENSE](LICENSE) for the adapter and [core/LICENSE](core/LICENSE) for the bundled core. The engine, workbench, icon and example screenshots originate in [dsh-memu-memory](https://github.com/Tkingxiao/dsh-memu-memory).
+MIT. See [LICENSE](LICENSE) for the adapter and [core/LICENSE](core/LICENSE) for the bundled core. The engine, workbench, icon and example screenshots originate in [dsh-memu-memory](https://github.com/Tkingxiao/dsh-memu-memory); the [porting audit](docs/porting-audit.md) records the source pin and portable changes.

@@ -701,8 +701,6 @@ async function writeStores(staging, exec, checkpointMaintenance) {
   ensureDir(path.join(staging, 'index'))
   ensureDir(path.join(staging, 'prompts'))
   copyRegular(stateFile(), path.join(staging, 'state.json'))
-  copyRegular(path.join(dataDir(), 'conversations.json'), path.join(staging, 'conversations.json'))
-  copyRegular(path.join(dataDir(), 'portable-jobs.json'), path.join(staging, 'portable-jobs.json'))
   // Consolidation ledger: per-session ranges/operations. It now participates in
   // backup/restore so a restored install does not re-fork work it already did.
   copyRegular(path.join(dataDir(), 'consolidation.json'), path.join(staging, 'consolidation.json'))

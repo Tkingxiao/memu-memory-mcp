@@ -56,6 +56,7 @@ export function compareVersions(a, b) {
   if (!right.pre) return -1
   return left.pre.localeCompare(right.pre, undefined, { numeric: true })
 }
+
 export function normalizeVersion(raw) {
   const match = String(raw || '').match(/^(\d+\.\d+\.\d+(?:[A-Za-z]+\d*)?)/)
   return match ? match[1] : null
@@ -821,10 +822,12 @@ export async function resolvePythonCandidates() {
     push(await pythonCandidate(process.env.DSH_MEMU_PYTHON, [], 'env'))
   }
 
-  // Portable installs use an explicitly configured or system Python, then the
-  // managed downloader. Never depend on another application's runtime directory.
+  // Prefer interpreters with reliable wheels: 3.13, 3.12, DSH bundled, then 3.14.
   for (const ver of ['3.13', '3.12', '3.11']) {
     push(await pythonCandidate('py', [`-${ver}`], `py ${ver}`))
+  }
+  for (const exe of dshRuntimePythons()) {
+    push(await pythonCandidate(exe, [], 'dsh-runtime'))
   }
   for (const exe of ['python3', 'python']) {
     push(await pythonCandidate(exe, [], exe))

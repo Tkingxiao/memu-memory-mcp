@@ -1,6 +1,8 @@
 # 多 Harness 集成设计
 
-核对日期：2026-12-09。MCP 工具服务共用同一套 stdio 实现；安装位置、信任确认、项目范围、提示词与 Skill 发现仍由各 Harness 决定。本文区分官方文档确认的配置方式、仓库提供的模板，以及尚未在本仓库实测的客户端。
+核对日期：2026-12-09。MCP 工具服务共用同一套 stdio 实现；安装位置、信任确认、项目范围、提示词与 Skill 发现仍由各 Harness 决定。本文区分官方文档确认的配置方式、仓库提供的模板，以及尚未在本仓库实测的客户端。Harness 行为会随版本变化，升级后请复核对应官方文档。
+
+本项目是独立的 MCP 适配层，核心依据 [dsh-memu-memory 的公开 v1.5.0 版本](https://github.com/Tkingxiao/dsh-memu-memory/tree/v1.5.0)移植；源版本、移植范围和不适用的宿主功能见[移植审查](porting-audit.md)。
 
 ## 统一分层
 
@@ -113,4 +115,4 @@ WebUI 工具只在调用时启动 loopback HTTP 服务。安装模板本身不�
 - DSH 本地移植核对：[MCP porting notes](https://github.com/Tkingxiao/dsh-memu-memory/blob/main/docs/mcp-porting.md)
 - 多 Harness 插件组合参考：[Qwen-MM-Plugins](https://github.com/QwenLM/Qwen-MM-Plugins) 将能力目录、插件包装和 Harness 安装流程分开；[AssetPlex](https://github.com/wynter-cai/assetplex) 则把不同 Agent 的原生 MCP/Skill 配置汇总到同一安装器。
 
-从这些项目归纳的可移植模式是“一个稳定的 MCP 核心 + 一份共用 Agent 策略 + 每个 Harness 的薄配置或原生插件”。Qoder、Claude Code 与 WorkBuddy 插件可以组合 Skills、Commands 和 MCP，但格式与授权范围不完全相同。未来做一键安装时，应采用显式选择 Harness、先检查/预览、备份已有配置、幂等合并、验证连接和可撤销安装的流程；不要默认覆盖配置或批量开启全局服务。当前项目先提供独立模板，避免源码包未正式发布时把本地路径包装成可分发插件。
+从这些项目归纳的可移植模式是“一个稳定的 MCP 核心 + 一份共用 Agent 策略 + 每个 Harness 的薄配置或原生插件”。Qoder、Claude Code 与 WorkBuddy 插件可以组合 Skills、Commands 和 MCP，但格式与授权范围不完全相同。未来做一键安装时，应采用显式选择 Harness、先检查/预览、备份已有配置、幂等合并、验证连接和可撤销安装的流程；不要默认覆盖配置或批量开启全局服务。当前仓库提供公开源码和独立模板，尚未发布 npm 包或 Harness 市场插件。
