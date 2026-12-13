@@ -1,17 +1,31 @@
-# WebUI
+# Local workbench
 
-The MCP server does not open a listener for the WebUI when it starts normally. Once this MCP has been explicitly enabled in an approved project, ask Codex to run the `memu-webui` Skill or invoke `$memu-webui`; it calls `memu_open_webui`, which starts the authenticated UI on demand and returns a local link. The legacy `MEMU_WEBUI` environment variable does not start the listener; use the explicit tool or a direct CLI flag.
+## Open from an MCP client
 
-The checkout's skill is stored in `.agents/skills/memu-webui/` and has implicit invocation disabled. For another project or a packaged install, copy `examples/codex/skills/memu-webui/SKILL.md` to that project's `.agents/skills/memu-webui/SKILL.md`. It runs only after explicit selection. The returned link contains a bearer token generated for the running WebUI; the page exchanges it for a local, HttpOnly, SameSite cookie and removes the token from the address bar. The token remains valid for that WebUI process, so keep the link private. Restarting the process generates a new token.
+Ask the agent to open the memory workbench. It calls `memu_open_webui` and returns a private link. Open it on the machine running the MCP process. An ordinary stdio connection leaves the HTTP listener off. Repeating the request reuses the running workbench.
 
-The UI binds to `127.0.0.1`, checks the Host and Origin headers, and closes when its MCP process exits. If the default port is occupied, it tries a nearby port. It uses the same data directory and library policy as the MCP process.
+The [Codex shortcut](../examples/codex/skills/memu-webui/SKILL.md) and [Claude Code shortcut](../examples/claude/skills/memu-webui/SKILL.md) call the same tool after an explicit request. Installation locations are in the [client guide](setup.md).
 
-Standalone manual launch is available when the user directly requests it:
+## Open from a terminal
 
-```powershell
-node bin/memu-memory-mcp.mjs --webui-only --data-dir PATH
+From the repository root, replace the example path with the same absolute directory used by your client.
+
+```sh
+node bin/memu-memory-mcp.mjs --webui-only --data-dir "/absolute/path/to/project-memory" --webui-port 0
 ```
 
-`--webui` explicitly starts the UI alongside stdio MCP at process startup. Do not add it to the default client example; the on-demand tool is the normal path.
+Open the full URL printed in the terminal. Press Ctrl+C to stop the standalone process. Include the same `--library`, `--allowed-libraries` or `--read-only` flags to reproduce a restricted client. `--webui` starts the workbench alongside stdio and is unnecessary in the default client configuration.
 
-Codex references: [skills](https://developers.openai.com/codex/skills), [slash command picker](https://developers.openai.com/codex/slash-commands).
+## Access and troubleshooting
+
+The listener binds to `127.0.0.1`. The browser exchanges the URL fragment for an HttpOnly, SameSite=Strict cookie and removes the fragment from the address bar. The original link remains valid until the server stops. Keep it out of screenshots and shared logs. Closing the browser tab leaves the listener running.
+
+| Symptom | What to check |
+| --- | --- |
+| Old link fails or the page requests authentication | Reopen the complete link from the current process. A restart generates a new token. |
+| The port differs from 3210 | A busy port triggers retries on nearby ports. Use the returned URL or request a free port with `--webui-port 0`. |
+| Expected memories are missing | Compare the data directory and library flags with the client. A standalone process has its own launch settings. |
+| Settings or backups are unavailable | A pinned library blocks operations on the whole store. Read-only mode blocks edits. `--allow-management` controls owner tools exposed to the MCP client; it does not gate the authenticated workbench. |
+| No host conversations appear | Use explicitly supplied text in Conversations. The server cannot browse the client's chat history. |
+
+See [memory policy](memory-policy.md) and [backup coverage](data-layout.md) before sharing or moving a library.

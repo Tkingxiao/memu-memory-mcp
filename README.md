@@ -9,6 +9,7 @@
 <p align="center">
   <img alt="Node.js 22+" src="https://img.shields.io/badge/Node.js-22%2B-43853d">
   <img alt="MCP stdio" src="https://img.shields.io/badge/MCP-stdio-4d6bfe">
+  <a href="https://github.com/Tkingxiao/memu-memory-mcp/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Tkingxiao/memu-memory-mcp/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-4d6bfe"></a>
 </p>
 

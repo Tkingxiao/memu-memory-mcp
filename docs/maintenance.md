@@ -1,21 +1,38 @@
 # Maintenance
 
-## Source Changes
+## Verify a checkout
 
-Keep changes inside the existing ownership boundaries. `lib/` adapts the core to MCP and local HTTP. `core/` is the portable memory engine snapshot. Do not silently merge neighboring `dsh-memu-memory` changes into the core.
+Use Node.js 22 or 24 and run these commands from the repository root.
 
-When a user explicitly requests a core update, inspect the source version and license, run `npm run sync:core -- <source>`, review all copied files, regenerate the hash manifest, and inspect the final diff. Normal feature work should not need `sync:core`.
+```sh
+npm ci
+npm run build
+npm run check
+npm test
+npm run test:package
+```
 
-## Client Configuration
+| Command | What a pass establishes |
+| --- | --- |
+| `build` | Every file in `core/` except the manifest matches its recorded SHA-256. Missing and extra files fail the check. Known text files use LF for comparison. Binary files are hashed byte for byte. |
+| `check` | The adapter passes syntax checks and its memory entry point and runtime load without DSH. |
+| `test` | Service, client templates, shared storage, conversations, administration and workbench tests pass. The Codex configuration test skips when the CLI is absent. |
+| `test:package` | A temporary installation outside the checkout, with production dependencies and install scripts disabled, can build, start, discover tools, write and recall a memory. |
 
-Examples are host-specific templates and must stay inactive until the user approves the relevant scope. Do not put `--webui` in the default templates. Keep real data paths and tokens out of shared configuration. Never edit a user's client configuration unless the user specifically asks for that change.
+[CI](https://github.com/Tkingxiao/memu-memory-mcp/actions/workflows/ci.yml) runs the first four steps on Windows and Ubuntu, followed by package verification on Ubuntu. See [capabilities](capabilities.md) for optional model and browser checks.
 
-## Documentation
+## Update the bundled core
 
-Keep the README task-oriented. Put detailed client setup, multi-harness comparisons, privacy boundaries, data layout and WebUI workflow in their dedicated docs. Update the capability table only after actual evidence; distinguish configuration templates from tested host integration and local contract tests from external provider authentication.
+Normal builds use the checked-in core. For an intentional upstream update, first review the [current source pin and adaptations](porting-audit.md).
 
-`CHANGELOG.md` is a scaffold until a formal release is prepared. At release preparation, write user-visible changes under a version/date heading, then update package version and installation instructions together.
+1. Check out a published upstream tag in a clean, separate directory. Verify its commit, package version and license before importing.
+2. Run `npm run sync:core -- /absolute/path/to/upstream` in a clean MCP checkout. The script copies `lib/`, `requirements.lock` and `LICENSE`, then writes core package metadata and an initial manifest.
+3. Compare the resulting file list with the selected tag. The import overlays existing files. Review removed upstream files and `assets/` separately. Reapply the standalone changes for host imports, media and summary connections where still needed.
+4. Record the upstream repository, exact commit and adaptations in `core/snapshot.json`. Run `npm run snapshot` after reviewing the changes. Inspect `git diff -- core` and `git status --short` for unexpected files. A hash mismatch during an ordinary build calls for inspection before regenerating the manifest.
+5. Run the full checks above and update the source links in both READMEs and the porting audit.
 
-## Generated Files
+## Distribution
 
-Do not commit `.local-data/`, model or engine downloads, logs, browser profiles, `node_modules/`, npm cache, temporary installations or packed `.tgz` files. Keep reports and screenshots out of source control unless they become maintained documentation assets.
+Keep client examples scoped to an approved project or launch. Use placeholders for local paths. Keep real data, API settings, logs, browser profiles, model downloads, dependencies and packed archives out of commits. Check the package inventory with `npm pack --dry-run`.
+
+The repository is public. The npm package is unreleased. Keep `CHANGELOG.md` as a scaffold until release preparation, then update the version, installation instructions and release notes together.

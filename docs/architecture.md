@@ -1,19 +1,33 @@
 # Architecture
 
-## Runtime
+## Request flow
 
-`bin/memu-memory-mcp.mjs` resolves the selected data directory before importing stateful modules, then creates a portable runtime. MCP uses stdio. Tools are declared in `lib/server.mjs`; `lib/service.mjs` calls the host-independent API from `core/lib/port-memory.js`. Owner operations are dispatched through `lib/admin.mjs` and guarded by explicit flags and confirmation fields.
+```mermaid
+flowchart LR
+  Client[MCP client] -->|stdio| Server[server.mjs]
+  Server --> Service[service.mjs]
+  Service --> Port[core/lib/port-memory.js]
+  Server --> Admin[admin.mjs]
+  Browser[Local browser] -->|authenticated HTTP| Web[web.mjs]
+  Web --> Admin
+  Admin --> Jobs[jobs.mjs]
+  Admin --> Conversations[conversations.mjs]
+  Admin --> Core[Bundled memory engine]
+  Port --> Core
+  Conversations --> Core
+  Core --> Storage[Project data directory]
+```
 
-The runtime owns jobs and explicitly supplied conversation imports. It has no trusted client transcript or session identity. It does not run the WebUI listener during ordinary startup; `memu_open_webui` calls `lib/runtime.mjs`'s lazy opener when explicitly requested.
+The [CLI](../bin/memu-memory-mcp.mjs) resolves storage before importing stateful modules. [The runtime](../lib/runtime.mjs) connects services, jobs and conversations. It starts HTTP only for an explicit workbench request or a WebUI flag. Closing stdin ends the stdio service and its workbench.
 
-## Memory And Vectors
+[The MCP adapter](../lib/server.mjs) validates inputs, selects tools for the configured permissions and maps errors to `isError`. [The service](../lib/service.mjs) resolves the selected library and returns bounded excerpts. `memu_private_read` supports pagination with a revision so clients can detect changes between pages.
 
-The bundled `core/` retains relative paths for the engine, workers, prompts and browser assets. JSON index files hold memory facts and source metadata. SQLite files hold local vector data. `index/vector-active.json` identifies the committed vector generation. A live local vector profile can fall back to lexical recall only as reported by the service; status alone is not proof of successful semantic retrieval.
+## Storage and recall
 
-The MCP passes no host session object. Private tools require a library id or configured default library. Global recall uses the core's unbound/general rules and remains opt-in. The adapter must never invent role, project or permission context to imitate DSH.
+JSON indexes hold text and provenance. File locks coordinate index updates across processes. Optional SQLite databases supplement lexical recall. `index/vector-active.json` points to the active local vector generation. Check both `memu_vector_status` and a query's `recallRoute` to see which path served the query.
 
-## Distribution
+## Conversations and jobs
 
-`npm run build` verifies the files listed in `core/snapshot.json`; it does not fetch another checkout. `npm run sync:core -- PATH` is a maintainer-controlled import from an explicitly selected source tree. Review its entire output, license, package metadata and regenerated hashes before accepting an upstream change.
+`memu_conversation` can append messages with stable IDs and consolidate new evidence through a configured summary endpoint. A successful consolidation of a saved conversation advances its checkpoint. A one-off transcript has no saved checkpoint. `memu_job` exposes progress and results. The `memu_consolidate` prompt separately gives the client instructions and the supplied transcript for review.
 
-The npm package includes `bin/`, `lib/`, `core/`, `web/`, `scripts/`, examples, docs, README and license. Local data, model downloads, logs, browser profiles, `node_modules` and `.tgz` outputs are excluded.
+The [workbench](webui.md) shares the administration service with optional MCP owner tools. Neither path inherits a DSH session. The [memory policy](memory-policy.md) describes access boundaries. See [data layout](data-layout.md) for persistence and [maintenance](maintenance.md) for core verification.

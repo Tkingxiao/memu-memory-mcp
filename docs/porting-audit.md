@@ -1,50 +1,32 @@
-# 移植检查与取舍
+# 移植范围与来源
 
-检查基线：`dsh-memu-memory` 公开版 `v1.5.0`，提交 `ab03c4d1ac050ac1c8e2c09180bf37e21b48ad4e`（截至 2026-12-13，公开 `main` 与该提交一致）。本项目从该公开版本移植；未将其后续的非公开源码纳入核心快照。
+MemU Memory MCP 是独立维护的衍生项目。记忆引擎和工作台基于 [dsh-memu-memory v1.5.0](https://github.com/Tkingxiao/dsh-memu-memory/tree/v1.5.0)，对应提交 [ab03c4d](https://github.com/Tkingxiao/dsh-memu-memory/commit/ab03c4d1ac050ac1c8e2c09180bf37e21b48ad4e)。[核心清单](../core/snapshot.json)记录来源、版本、完整提交号和文件摘要。[适配层](../LICENSE)和[随包核心](../core/LICENSE)均采用 MIT 许可。
 
-## 公开源版本对照
+## 随包核心
 
-独立包原来捆绑的是标记为 `1.4.11` 的核心快照；现在已按公开 `v1.5.0` 更新，并保留 MCP 必需的便携适配：
+`core/` 保留上游的 `lib/`、`assets/`、`requirements.lock` 和许可证。独立的 `package.json` 标记模块类型，保留原有的 worker、提示词、图标和前端资源相对路径。与该版本逐文件对照后，有以下运行时差异。
 
-- DSH 会话整理和 worker 复查只在显式调用时加载宿主模块，普通 MCP 启动不需要 DSH peer。
-- `storeImageBytes` 与 `portableAttachment` 为独立工作台提供受限图片上传和预览；原核心的附件校验、可见性和大小限制仍生效。
-- 未带密钥的总结端点仅允许 loopback 地址，便于在本机运行 OpenAI-compatible 服务；远程端点仍须配置凭据。
+| 上游文件 | 独立适配及原因 |
+| --- | --- |
+| `lib/rpc.js`、`lib/maintenance-review.js` | 延迟加载 DSH 对话整理与模型接口，使普通 stdio 启动无需安装 DSH 宿主包。 |
+| `lib/media.js` | 增加 `storeImageBytes` 和 `portableAttachment`，供独立工作台上传、预览图片。检查格式、大小及关联记忆的可见性。 |
+| `lib/memu-config.js` | 允许本机回环地址上的总结服务免密钥运行。远程总结端点需要配置密钥。 |
 
-源项目的 `dsh-fish` 连接申请、宿主会话转交和逐轮注入依赖 DSH 的可信会话接口。MCP 不会注册这些操作，也不会自动读取客户端聊天记录；对话整理仍要求客户端明确提交文本。独立包仅保留通用 stdio 工具和管理面。
+`lib/engine.js` 和 `lib/text-similarity.js` 仅有空白或注释差异。上游已经提供 `lib/port-memory.js`，本仓库直接使用该入口。
 
-## 独立运行阻塞
+## 独立服务负责什么
 
-原 `dsh-memu-memory/port` 在模块加载阶段重导出 `collectToolSpecs`，从而加载 `tools.js` 的 `@deepseek-ai/dsh-tools`。这个包是可选宿主 peer。没有安装宿主时，直接导入公开 port 会报 `ERR_MODULE_NOT_FOUND`，即使适配器只想读写记忆。
+| 使用场景 | 实现与边界 |
+| --- | --- |
+| 私有记忆 | `lib/server.mjs` 声明工具参数，`lib/service.mjs` 校验库范围和读写权限。业务错误通过 MCP `isError` 返回。 |
+| 对话整理 | `lib/conversations.mjs` 处理明确提交的文本。`memu_conversation` 可启动总结任务，`memu_consolidate` 提示词则让客户端根据给定证据整理。 |
+| 工作台与管理 | `lib/web.mjs` 负责本机访问和认证，`lib/admin.mjs` 处理管理操作。MCP 管理工具需显式启用。 |
+| 宿主功能 | DSH 角色、逐轮注入、会话转交和 `dsh-fish` 连接申请依赖宿主。独立服务没有可信的客户端会话身份，无法自动读取聊天记录。 |
 
-修复是在原插件新增公开的 `./port-memory`，将原有受限读写实现移到该模块；`./port` 继续重导出，保持兼容。没有更改记忆算法、访问判断或主插件入口，也不使用宿主 API 的测试桩作为生产实现。
+依赖及版本以 [package.json](../package.json) 和锁文件为准。基础词法召回只需 Node.js 和生产依赖。Python 引擎、模型及外部端点按需配置。
 
-原端口契约测试新增一个不带测试 loader 的子进程，核对新入口可独立加载且不导出永久删除或宿主工具规格。
+## 如何复核
 
-重复写入的原端口投影还会丢弃 `deduped` / `pending` 标记，导致调用方无法区分活动记忆和待复核草稿。本次保留这两个状态；只有核心已判断可见的重复项才可以带回 `existingId`。回归同时覆盖可见重复和隐藏重复，后者不能返回已有隐藏 id。
+`npm run build` 校验随包文件清单。`npm run check` 检查适配层语法并加载独立入口。`npm run test:package` 在工作区外仅安装生产依赖，验证工具发现、记忆写入和召回。以上流程都不依赖相邻仓库。
 
-## 工具面不能照搬
-
-原工具的执行器依赖真实宿主会话；空 `exec` 会被内部 fail-open 包装为错误文字。把它直接挂到 MCP 上，会出现协议上成功、业务上没有执行的结果。
-
-适配器逐项调用受限端口函数，自己声明 MCP 参数与返回值；不批量宣传尚未适配的宿主工具。每项业务异常转换为 MCP `isError`，不返回成功结构。
-
-MCP 请求可以携带元数据，但协议本身没有授予服务器可信的 DSH 会话或角色身份。适配器使用进程配置和明确的 `libraryId`，拒绝模型提供的宿主对象。库限制由服务端再次检查。
-
-## 数据与分发
-
-默认独立数据目录避免把测试和原插件数据混用。显式指定原目录时，继续服从原有库策略与条目边界。
-
-核心是从同一工作区显式导入的未改写快照，随独立项目的 `core/` 分发。保留相对模块、worker 和提示词路径，避免单文件 bundle 改变引擎与 worker 的文件定位。清单记录逐文件 SHA-256，便于识别同版本号下的源码差异。运行只依赖 MCP SDK、Zod、fflate、tar，不依赖 DSH 宿主。
-
-普通 `build` / `prepack` 只验证自包含清单，没有相邻源码仓库假设。需要重新导入核心时，开发者显式运行 `sync:core -- PATH`。发布包也包含校验脚本，在工作区之外、只有生产依赖的安装中实际执行构建和自检。
-
-不能把源码目录内的成功运行当成独立分发已经通过。安装包在工作区外、仅生产依赖、禁用安装脚本的环境中进行真实 MCP 写入和召回测试。Codex、Claude Code、TRAE、Qoder、WorkBuddy 与 DSH 使用原生配置/Agent/插件适配到同一 stdio 服务，服务端没有特定客户端业务分支。Codex CLI profile 已在本机验证；其他 Harness 的文件目前是依照官方配置文档准备的模板，未宣称已逐个完成实机连接验收。
-
-## 已知边界
-
-- MCP 不读取客户端聊天记录，也没有可信的 DSH 会话身份或逐轮注入钩子。对话导入与整理要求客户端显式提交文本；自动提示注入仍由宿主能力决定。
-- 无宿主时的召回保持中性上下文；全局召回沿用 general 域，不接受伪造角色或会话来扩权。
-- `--read-only` 禁用记忆与管理写入；读取仍可能更新访问统计或派生索引。
-- `--allow-management` 暴露与独立工作台共用的管理接口。会改变或删除数据的操作要求显式确认。
-- 本地受管 embedding、SQLite 向量索引和语义召回已验收。远程 API 路由通过了由真实 BGE ONNX 提供向量的本机 OpenAI-compatible endpoint 测试；第三方服务账号和鉴权未测试。
-- Codex CLI 曾完成实际工具调用测试；为遵守默认不启用策略，当前全局注册已移除。仓库只提供默认禁用的项目配置示例。`0.2.0` 生产安装包通过过工作区外的 MCP 发现、写入和召回；项目尚未发布到 npm。
+参阅[能力验收](capabilities.md)、[架构](architecture.md)和[维护流程](maintenance.md)，了解自动化覆盖、实机验证与后续更新步骤。
